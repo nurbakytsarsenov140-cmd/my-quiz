@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>Онлайн Тест Порталы</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background: #f0f2f5; padding: 20px; }
+        .quiz-card { background: white; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 12px; shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .question { font-size: 20px; font-weight: bold; margin-bottom: 20px; }
+        .option { display: block; background: #f8f9fa; border: 1px solid #ddd; padding: 12px; margin-bottom: 10px; border-radius: 6px; cursor: pointer; }
+        .option:hover { background: #e9ecef; }
+        .correct { background: #d4edda !important; border-color: #c3e6cb; }
+        .wrong { background: #f8d7da !important; border-color: #f5c6cb; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card" id="quiz">
+    <div id="loader">Тест жүктелуде... (Кестені тексеріңіз)</div>
+</div>
+
+<script>
+    // ОСЫ ЖЕРГЕ GOOGLE TABLE ID-ін ҚОЙЫҢЫЗ
+    const SHEET_ID = 'YOUR_SHEET_ID_HERE';
+    const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+
+    fetch(SHEET_URL)
+        .then(res => res.text())
+        .then(data => {
+            const json = JSON.parse(data.substr(47).slice(0, -2));
+            const rows = json.table.rows;
+            displayQuiz(rows);
+        });
+
+    function displayQuiz(rows) {
+        const quizContainer = document.getElementById('quiz');
+        quizContainer.innerHTML = ''; // Жүктеу жазуын өшіру
+
+        rows.forEach((row, index) => {
+            const q = row.c[0].v; // Сұрақ
+            const html = `
+                <div class="question">${index + 1}. ${q}</div>
+                <div class="option" onclick="check(this, ${row.c[5].v === 1})">${row.c[1].v}</div>
+                <div class="option" onclick="check(this, ${row.c[5].v === 2})">${row.c[2].v}</div>
+                <div class="option" onclick="check(this, ${row.c[5].v === 3})">${row.c[3].v}</div>
+                <div class="option" onclick="check(this, ${row.c[5].v === 4})">${row.c[4].v}</div>
+                <hr>
+            `;
+            quizContainer.innerHTML += html;
+        });
+    }
+
+    function check(el, isCorrect) {
+        if(isCorrect) el.classList.add('correct');
+        else el.classList.add('wrong');
+    }
+</script>
+</body>
+</html>
